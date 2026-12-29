@@ -1,3 +1,4 @@
+using FluentResults;
 using Product.Domain.Categories;
 using Product.Domain.SeedWorks;
 
@@ -19,6 +20,7 @@ public class ProductItem : EntityInt32, IAggregateRoot
     public int CategoryId { get; private set; }
     public Category Category { get; private set; } = null!;
     public bool IsActive { get; private set; } = true;
+    public ProductStock? Stock { get; private set; }
 
     public ProductItem(string name, string? description, string sku, decimal price, int categoryId)
     {
@@ -41,5 +43,16 @@ public class ProductItem : EntityInt32, IAggregateRoot
     public void ChangeStatus(bool isActive)
     {
         IsActive = isActive;
+    }
+
+    // Exige Stock carregado: nulo significa que o produto nunca teve movimentação.
+    public Result<StockMovement> MoveStock(StockMovementType type, int quantity, string? reason)
+    {
+        return (Stock ??= new ProductStock()).Move(type, quantity, reason);
+    }
+
+    public void SetMinimumStock(int minimumQuantity)
+    {
+        (Stock ??= new ProductStock()).SetMinimum(minimumQuantity);
     }
 }

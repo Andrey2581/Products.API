@@ -1,0 +1,47 @@
+using Microsoft.AspNetCore.Mvc;
+using Product.Application.Common;
+using Product.Application.Stock;
+using Product.Application.Stock.Commands;
+using Product.Application.Stock.Queries;
+using Product.Domain.Contracts.Mediator;
+
+namespace Product.Api.Controllers;
+
+[Route("api/products/{productId:int}/stock")]
+public class StockController(IMediatorHandler mediator) : ProductBaseController
+{
+    [HttpGet("movements")]
+    [ProducesResponseType<PagedResponse<StockMovementResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetMovements(int productId, CancellationToken cancellationToken,
+        int page = 1, int pageSize = 20)
+    {
+        return Respond(await mediator.SendQuery(new GetStockMovementsQuery(productId, page, pageSize), cancellationToken));
+    }
+
+    [HttpPost("movements")]
+    [ProducesResponseType<StockMovementResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Move(int productId, MoveStockCommand command, CancellationToken cancellationToken)
+    {
+        var result = await mediator.SendCommand(command with { ProductId = productId }, cancellationToken);
+
+        return result.IsSuccess
+            ? CreatedAtAction(nameof(GetMovements), new { productId }, result.Value)
+            : Respond(result);
+    }
+
+    [HttpPut("minimum")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> SetMinimum(int productId, SetMinimumStockCommand command,
+        CancellationToken cancellationToken)
+    {
+        return Respond(await mediator.SendCommand(command with { ProductId = productId }, cancellationToken));
+    }
+}

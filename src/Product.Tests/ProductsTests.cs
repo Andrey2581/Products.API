@@ -23,7 +23,7 @@ public class ProductsTests(ApiFixture api)
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var created = await response.Content.ReadFromJsonAsync<ProductResponse>();
-        Assert.Equal(new ProductResponse(created!.Id, "Caneca", null, sku, 29.90m, category.Id, category.Name, true), created);
+        Assert.Equal(new ProductResponse(created!.Id, "Caneca", null, sku, 29.90m, category.Id, category.Name, true, 0, 0), created);
         Assert.Equal(created, await _client.GetFromJsonAsync<ProductResponse>(response.Headers.Location));
     }
 
@@ -77,7 +77,7 @@ public class ProductsTests(ApiFixture api)
             new { Name = "Novo", Description = "Desc", Sku = sku, Price = 5.5m, CategoryId = category.Id });
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Equal(new ProductResponse(product.Id, "Novo", "Desc", sku, 5.5m, category.Id, category.Name, true),
+        Assert.Equal(new ProductResponse(product.Id, "Novo", "Desc", sku, 5.5m, category.Id, category.Name, true, 0, 0),
             await _client.GetFromJsonAsync<ProductResponse>($"{Url}/{product.Id}"));
     }
 

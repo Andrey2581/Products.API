@@ -69,6 +69,10 @@ public class DataRepository<T>(DataContext dbContext) : IRepository<T>
         {
             return await dbContext.SaveChangesAsync(cancellationToken) > 0;
         }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            throw new ConcurrencyException(exception);
+        }
         // 2601 e 2627: violação de índice único e de unique constraint no SQL Server.
         catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 2601 or 2627 })
         {
