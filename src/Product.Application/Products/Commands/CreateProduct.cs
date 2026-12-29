@@ -45,6 +45,6 @@ public class CreateProductHandler(IRepository<ProductItem> repository, IReposito
         }
 
         return new ProductResponse(product.Id, product.Name, product.Description, product.Sku, product.Price,
-            category.Id, category.Name, product.IsActive);
+            category.Id, category.Name, product.IsActive, StockQuantity: 0, MinimumStock: 0);
     }
 }

@@ -9,16 +9,16 @@ using Product.Domain.Products;
 
 namespace Product.Application.Products.Queries;
 
-public record GetProductsQuery(string? Search, int? CategoryId, bool? IsActive, int Page = 1, int PageSize = 20)
+public record GetProductsQuery(
+    string? Search, int? CategoryId, bool? IsActive, bool? LowStock, int Page = 1, int PageSize = 20)
     : IGenericQuery<PagedResponse<ProductResponse>>;
 
 public class GetProductsValidator : AbstractValidator<GetProductsQuery>
 {
     public GetProductsValidator()
     {
-        // O teto evita estouro de int no cálculo do Skip.
-        RuleFor(q => q.Page).InclusiveBetween(1, 1_000_000);
-        RuleFor(q => q.PageSize).InclusiveBetween(1, 100);
+        RuleFor(q => q.Page).ValidPage();
+        RuleFor(q => q.PageSize).ValidPageSize();
     }
 }
 
@@ -41,6 +41,10 @@ public class GetProductsHandler(IGenericRepositoryQuery repository)
 
         if (request.IsActive is not null)
             query = query.Where(p => p.IsActive == request.IsActive);
+
+        if (request.LowStock is not null)
+            query = query.Where(p =>
+                (p.Stock != null && p.Stock.Quantity < p.Stock.MinimumQuantity) == request.LowStock);
 
         var totalCount = await query.CountAsync(cancellationToken);
         var items = await query

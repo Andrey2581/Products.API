@@ -11,9 +11,12 @@ public record ProductResponse(
     decimal Price,
     int CategoryId,
     string CategoryName,
-    bool IsActive)
+    bool IsActive,
+    int StockQuantity,
+    int MinimumStock)
 {
     // Expression para o EF buscar no banco somente estas colunas.
     public static readonly Expression<Func<ProductItem, ProductResponse>> Projection = p =>
-        new ProductResponse(p.Id, p.Name, p.Description, p.Sku, p.Price, p.CategoryId, p.Category.Name, p.IsActive);
+        new ProductResponse(p.Id, p.Name, p.Description, p.Sku, p.Price, p.CategoryId, p.Category.Name, p.IsActive,
+            p.Stock == null ? 0 : p.Stock.Quantity, p.Stock == null ? 0 : p.Stock.MinimumQuantity);
 }
