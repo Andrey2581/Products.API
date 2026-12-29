@@ -2,10 +2,11 @@ using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Product.Domain.Contracts.Repositories;
 using Product.Domain.SeedWorks;
+using Product.Persistence.Configurations.SqlServer;
 
 namespace Product.Persistence.Repositories.Generic;
 
-public class DataRepository<T>(DbContext dbContext) : IRepository<T>
+public class DataRepository<T>(DataContext dbContext) : IRepository<T>
     where T : class, IAggregateRoot
 {
     private readonly DbSet<T> _dbSet = dbContext.Set<T>();
@@ -15,12 +16,12 @@ public class DataRepository<T>(DbContext dbContext) : IRepository<T>
         return await _dbSet.ToListAsync();
     }
 
-    public async Task<T> GetByIdAsync(int id)
+    public async Task<T?> GetByIdAsync(int id)
     {
         return await _dbSet.FindAsync(id);
     }
 
-    public async Task<T> GetByCriteriaAsync(Expression<Func<T, bool>> criteria)
+    public async Task<T?> GetByCriteriaAsync(Expression<Func<T, bool>> criteria)
     {
         return await _dbSet.FirstOrDefaultAsync(criteria);
     }

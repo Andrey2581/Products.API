@@ -7,9 +7,9 @@ public interface IRepository<T> : IUnitOfWork where T : class, IAggregateRoot
 {
     Task<List<T>> GetAllAsync();
 
-    Task<T> GetByIdAsync(int id);
+    Task<T?> GetByIdAsync(int id);
 
-    Task<T> GetByCriteriaAsync(Expression<Func<T, bool>> criteria);
+    Task<T?> GetByCriteriaAsync(Expression<Func<T, bool>> criteria);
 
     Task<List<T>> GetListByCriteriaAsync(Expression<Func<T, bool>> criteria);
 

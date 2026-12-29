@@ -14,13 +14,9 @@ public interface IMediatorHandler
 
     Task PublishEvent<T>(T @event) where T : IGenericNotification;
 
-    Task<Result> SendCommand(IGenericCommand @event);
+    Task<Result> SendCommand(IGenericCommand command, CancellationToken cancellationToken = default);
 
-    Task<Result<T>> SendCommandStructResponse<T>(IGenericCommand @event) where T : struct;
+    Task<Result<T>> SendCommand<T>(IGenericCommand<T> command, CancellationToken cancellationToken = default);
 
-    Task<Result<T>> SendCommandClassResponse<T>(IGenericCommand @event) where T : class;
-
-    Task<T> SendQuery<T>(IGenericQuery @event) where T : class;
-
-    Task<T> SendQueryStruct<T>(IGenericQuery @event) where T : struct;
+    Task<Result<T>> SendQuery<T>(IGenericQuery<T> query, CancellationToken cancellationToken = default);
 }
