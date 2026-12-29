@@ -15,7 +15,7 @@ partial class DataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229184123_CreateCategories";
+    public override string LastMigrationId => "20261229190529_CreateProducts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -52,6 +52,59 @@ partial class DataContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Categories");
+            });
+
+        modelBuilder.Entity("Product.Domain.Products.ProductItem", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("CategoryId")
+                    .HasColumnType("int");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<decimal>("Price")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<string>("Sku")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CategoryId");
+
+                b.HasIndex("Sku")
+                    .IsUnique();
+
+                b.ToTable("Products");
+            });
+
+        modelBuilder.Entity("Product.Domain.Products.ProductItem", b =>
+            {
+                b.HasOne("Product.Domain.Categories.Category", "Category")
+                    .WithMany()
+                    .HasForeignKey("CategoryId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Category");
             });
 #pragma warning restore 612, 618
     }
