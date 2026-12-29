@@ -12,6 +12,7 @@ Requisitos: .NET SDK 11 e Docker.
    ```
    dotnet user-secrets set "ConnectionStrings:App" "Server=127.0.0.1,1433;Database=ProductDb;User Id=product_app;Password=<senha>;TrustServerCertificate=True" --project src/Product.Api
    ```
-4. Rode a API: `dotnet run --project src/Product.Api` e abra http://localhost:5256/swagger
+4. Crie as tabelas: `dotnet tool restore` e `dotnet ef database update --project src/Product.Persistence --startup-project src/Product.Api`
+5. Rode a API: `dotnet run --project src/Product.Api` e abra http://localhost:5256/swagger
 
-Testes: `dotnet test`
+Testes: `dotnet test` (o Docker precisa estar aberto; os testes usam um SQL Server descartável)
