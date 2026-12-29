@@ -33,3 +33,10 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         await _database.DisposeAsync();
     }
 }
+
+// Um único container para todas as classes de teste da API.
+[CollectionDefinition(Name)]
+public class ApiCollection : ICollectionFixture<ApiFixture>
+{
+    public const string Name = "Api";
+}

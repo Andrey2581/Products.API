@@ -5,7 +5,8 @@ using Product.Application.Categories;
 
 namespace Product.Tests;
 
-public class CategoriesTests(ApiFixture api) : IClassFixture<ApiFixture>
+[Collection(ApiCollection.Name)]
+public class CategoriesTests(ApiFixture api)
 {
     private const string Url = "/api/categories";
     private readonly HttpClient _client = api.CreateClient();
