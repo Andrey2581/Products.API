@@ -1,6 +1,8 @@
 using System.Linq.Expressions;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Product.Domain.Contracts.Repositories;
+using Product.Domain.Exceptions;
 using Product.Domain.SeedWorks;
 using Product.Persistence.Configurations.SqlServer;
 
@@ -63,7 +65,15 @@ public class DataRepository<T>(DataContext dbContext) : IRepository<T>
 
     public async Task<bool> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        return await dbContext.SaveChangesAsync(cancellationToken) > 0;
+        try
+        {
+            return await dbContext.SaveChangesAsync(cancellationToken) > 0;
+        }
+        // 2601 e 2627: violação de índice único e de unique constraint no SQL Server.
+        catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 2601 or 2627 })
+        {
+            throw new DuplicateRecordException(exception);
+        }
     }
 
     public async Task BeginTransaction()
