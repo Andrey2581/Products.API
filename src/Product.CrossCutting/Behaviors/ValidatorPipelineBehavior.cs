@@ -2,6 +2,7 @@ using FluentResults;
 using FluentValidation;
 using FluentValidation.Results;
 using MediatR;
+using Product.Domain.Errors;
 
 namespace Product.CrossCutting.Behaviors;
 
@@ -33,7 +34,7 @@ public class ValidatorPipelineBehavior<TRequest, TResponse>(IEnumerable<IValidat
     private static TResult BuildResponse<TResult>(IEnumerable<ValidationFailure> errors) where TResult : TResponse, new()
     {
         var result = new TResult();
-        var errorList = errors.Select(e => new Error(e.ErrorMessage));
+        var errorList = errors.Select(e => new ValidationError(e.PropertyName, e.ErrorMessage));
         result.Reasons.AddRange(errorList);
 
         return result;

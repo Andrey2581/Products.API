@@ -12,7 +12,8 @@ public static class DataBaseConfig
         IConfiguration configuration)
     {
         services.AddDbContext<DataContext>(options =>
-            options.UseSqlServer(configuration.GetConnectionString("App")));
+            options.UseSqlServer(configuration.GetConnectionString("App")
+                ?? throw new InvalidOperationException("ConnectionStrings:App não configurada. Veja o README.")));
 
         //services.AddDbContext<DataContext>(options =>
             //options.UseSqlServer(configuration.GetConnectionString("App"), x =>
@@ -25,6 +26,7 @@ public static class DataBaseConfig
             //}));
 
         services.AddScoped<IGenericRepositoryQuery, GenericRepositoryQuery>();
+        services.AddScoped(typeof(IRepository<>), typeof(DataRepository<>));
 
     }
 }

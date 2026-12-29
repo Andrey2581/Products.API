@@ -1,6 +1,6 @@
 @Product.Api_HostAddress = http://localhost:5256
 
-GET {{Product.Api_HostAddress}}/weatherforecast/
+GET {{Product.Api_HostAddress}}/openapi/v1.json
 Accept: application/json
 
 ###

@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Product.CrossCutting.Behaviors;
 using Product.CrossCutting.GlobalException;
@@ -8,10 +9,13 @@ public static class MediatorConfig
 {
     public static IServiceCollection AddMediator(this IServiceCollection services)
     {
+        services.AddValidatorsFromAssembly(typeof(MediatorConfig).Assembly);
+
         services.AddMediatR(cfg => {
             cfg.RegisterServicesFromAssembly(typeof(MediatorConfig).Assembly);
-            cfg.AddOpenBehavior(typeof(ValidatorPipelineBehavior<,>));
+            // O primeiro behavior é o mais externo: captura também exceções lançadas pelos validators.
             cfg.AddOpenBehavior(typeof(GlobalExceptionPipelineBehavior<,>));
+            cfg.AddOpenBehavior(typeof(ValidatorPipelineBehavior<,>));
         });
         return services;
     }

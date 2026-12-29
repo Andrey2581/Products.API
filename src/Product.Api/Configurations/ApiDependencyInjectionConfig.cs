@@ -10,6 +10,8 @@ public static class ApiDependencyInjectionConfig
     {
         // Registrar Repositories
         services.AddControllers();
+
+        services.AddProblemDetails();
         
         services.AddVersionedOpenApi();
         
@@ -18,6 +20,8 @@ public static class ApiDependencyInjectionConfig
 
     public static WebApplication UseApi(this WebApplication app)
     {
+        app.UseExceptionHandler();
+
         //app.ApplyMigrations();
 
         if (app.Environment.IsDevelopment())

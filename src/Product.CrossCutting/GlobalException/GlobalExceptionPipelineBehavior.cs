@@ -1,9 +1,11 @@
 using FluentResults;
 using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace Product.CrossCutting.GlobalException;
 
-public class GlobalExceptionPipelineBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
+public class GlobalExceptionPipelineBehavior<TRequest, TResponse>(
+    ILogger<GlobalExceptionPipelineBehavior<TRequest, TResponse>> logger) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
     where TResponse : ResultBase, new()
 {
@@ -13,18 +15,13 @@ public class GlobalExceptionPipelineBehavior<TRequest, TResponse> : IPipelineBeh
         {
             return await next();
         }
-        catch (Exception exception)
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
-            var result = BuildResponse<TResponse>(exception);
+            logger.LogError(exception, "Erro inesperado ao processar {RequestName}", typeof(TRequest).Name);
+
+            var result = new TResponse();
+            result.Reasons.Add(new Error("Ocorreu um erro inesperado."));
             return result;
         }
-    }
-
-    private static TResult BuildResponse<TResult>(Exception exception) where TResult : TResponse, new()
-    {
-        var result = new TResult();
-        result.Reasons.Add(new Error(exception.Message));
-
-        return result;
     }
 }

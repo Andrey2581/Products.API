@@ -34,44 +34,24 @@ public class MediatorHandler(IMediator mediator) : IMediatorHandler
 
     #region Commands
 
-    public async Task<Result> SendCommand(IGenericCommand @event)
+    public Task<Result> SendCommand(IGenericCommand command, CancellationToken cancellationToken = default)
     {
-        var result = await mediator.Send(@event);
-
-        return (Result)result;
+        return mediator.Send(command, cancellationToken);
     }
 
-    public async Task<Result<T>> SendCommandStructResponse<T>(IGenericCommand @event) where T : struct
+    public Task<Result<T>> SendCommand<T>(IGenericCommand<T> command, CancellationToken cancellationToken = default)
     {
-        var result = await mediator.Send(@event);
-
-        return (Result<T>)result;
-    }
-
-    public async Task<Result<T>> SendCommandClassResponse<T>(IGenericCommand @event) where T : class
-    {
-        var result = await mediator.Send(@event);
-
-        return (Result<T>)result;
+        return mediator.Send(command, cancellationToken);
     }
 
     #endregion
 
     #region Queries
 
-    public async Task<T> SendQuery<T>(IGenericQuery @event) where T : class
+    public Task<Result<T>> SendQuery<T>(IGenericQuery<T> query, CancellationToken cancellationToken = default)
     {
-        var result = await mediator.Send(@event);
-
-        return (T)result;
+        return mediator.Send(query, cancellationToken);
     }
 
-    public async Task<T> SendQueryStruct<T>(IGenericQuery @event) where T : struct
-    {
-        var result = await mediator.Send(@event);
-
-        return (T)result;
-    }
-
-    #endregion 
+    #endregion
 }
