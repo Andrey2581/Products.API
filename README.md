@@ -5,7 +5,7 @@ Products Api
 
 Requisitos: .NET SDK 11 e Docker.
 
-1. Copie `.env.example` para `.env` e defina as duas senhas.
+1. Copie `.env.example` para `.env` e defina as três senhas.
 2. Suba o banco: `docker compose up -d`
 3. Configure a conexÃ£o, usando a senha de `PRODUCT_DB_PASSWORD`:
 
