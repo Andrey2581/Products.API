@@ -16,7 +16,7 @@ partial class DataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229193119_CreateStock";
+    public override string LastMigrationId => "20261230142320_AddUserToStockMovements";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -154,6 +154,9 @@ partial class DataContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(20)
                     .HasColumnType("nvarchar(20)");
+
+                b.Property<int?>("UserId")
+                    .HasColumnType("int");
 
                 b.HasKey("Id");
 

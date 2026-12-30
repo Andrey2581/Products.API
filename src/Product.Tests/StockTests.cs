@@ -36,6 +36,17 @@ public class StockTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task Movement_records_the_logged_user_and_ignores_the_one_in_the_body()
+    {
+        var id = await CreateProduct();
+
+        (await _client.PostAsJsonAsync($"/api/products/{id}/stock/movements",
+            new { Type = "Entry", Quantity = 1, UserId = 999 })).EnsureSuccessStatusCode();
+
+        Assert.Equal(ApiFixture.UserId, Assert.Single((await History(id)).Items).UserId);
+    }
+
+    [Fact]
     public async Task Exit_above_the_balance_returns_409_and_changes_nothing()
     {
         var id = await CreateProduct();
@@ -85,8 +96,8 @@ public class StockTests(ApiFixture api)
         using var secondScope = api.Services.CreateScope();
         var first = await Load(firstScope, id);
         var second = await Load(secondScope, id);
-        first.MoveStock(StockMovementType.Exit, 4, null);
-        second.MoveStock(StockMovementType.Exit, 4, null);
+        first.MoveStock(StockMovementType.Exit, 4, null, ApiFixture.UserId);
+        second.MoveStock(StockMovementType.Exit, 4, null, ApiFixture.UserId);
 
         await Save(firstScope);
         await Assert.ThrowsAsync<ConcurrencyException>(() => Save(secondScope));

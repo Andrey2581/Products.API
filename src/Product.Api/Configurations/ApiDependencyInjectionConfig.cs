@@ -1,5 +1,6 @@
 using Product.Api.Configurations.Extensions;
 using Product.Api.Configurations.OpenApi;
+using Product.Api.Configurations.Security;
 
 namespace Product.Api.Configurations;
 
@@ -14,6 +15,8 @@ public static class ApiDependencyInjectionConfig
         services.AddProblemDetails();
         
         services.AddVersionedOpenApi();
+
+        services.AddJwtAuthentication();
         
         return services;
     }
@@ -40,7 +43,8 @@ public static class ApiDependencyInjectionConfig
 
         app.UseAuthorization();
 
-        app.MapControllers();
+        // Todo endpoint exige login, mesmo que alguém esqueça de declarar a permissão.
+        app.MapControllers().RequireAuthorization();
 
         return app;
     }

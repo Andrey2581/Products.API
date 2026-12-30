@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Product.Api.Configurations.Security;
 using Product.Application.Categories;
 using Product.Application.Categories.Commands;
 using Product.Application.Categories.Queries;
@@ -9,6 +11,7 @@ namespace Product.Api.Controllers;
 public class CategoriesController(IMediatorHandler mediator) : ProductBaseController
 {
     [HttpGet]
+    [Authorize(Permissions.CategoriesView)]
     [ProducesResponseType<List<CategoryResponse>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll(bool? isActive, CancellationToken cancellationToken)
     {
@@ -16,6 +19,7 @@ public class CategoriesController(IMediatorHandler mediator) : ProductBaseContro
     }
 
     [HttpGet("{id:int}")]
+    [Authorize(Permissions.CategoriesView)]
     [ProducesResponseType<CategoryResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
@@ -24,6 +28,7 @@ public class CategoriesController(IMediatorHandler mediator) : ProductBaseContro
     }
 
     [HttpPost]
+    [Authorize(Permissions.CategoriesEdit)]
     [ProducesResponseType<CategoryResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
@@ -37,6 +42,7 @@ public class CategoriesController(IMediatorHandler mediator) : ProductBaseContro
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Permissions.CategoriesEdit)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -47,6 +53,7 @@ public class CategoriesController(IMediatorHandler mediator) : ProductBaseContro
     }
 
     [HttpPatch("{id:int}/activate")]
+    [Authorize(Permissions.CategoriesEdit)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Activate(int id, CancellationToken cancellationToken)
@@ -55,6 +62,7 @@ public class CategoriesController(IMediatorHandler mediator) : ProductBaseContro
     }
 
     [HttpPatch("{id:int}/deactivate")]
+    [Authorize(Permissions.CategoriesEdit)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Deactivate(int id, CancellationToken cancellationToken)

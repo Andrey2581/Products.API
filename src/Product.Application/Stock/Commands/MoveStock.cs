@@ -18,6 +18,10 @@ public record MoveStockCommand(StockMovementType Type, int? Quantity, string? Re
     // Vem da rota, não do corpo da requisição.
     [JsonIgnore]
     public int ProductId { get; init; }
+
+    // Vem do token de quem está logado, não do corpo da requisição.
+    [JsonIgnore]
+    public int UserId { get; init; }
 }
 
 public class MoveStockValidator : AbstractValidator<MoveStockCommand>
@@ -43,7 +47,7 @@ public class MoveStockHandler(IGenericRepositoryQuery query, IRepository<Product
         if (product is null)
             return Result.Fail(ProductErrors.NotFound);
 
-        var result = product.MoveStock(request.Type, request.Quantity!.Value, request.Reason);
+        var result = product.MoveStock(request.Type, request.Quantity!.Value, request.Reason, request.UserId);
         if (result.IsFailed)
             return Result.Fail(result.Errors);
 
@@ -59,6 +63,6 @@ public class MoveStockHandler(IGenericRepositoryQuery query, IRepository<Product
 
         var movement = result.Value;
         return new StockMovementResponse(movement.Id, movement.Type, movement.Change, movement.Balance,
-            movement.Reason, movement.CreatedAt);
+            movement.Reason, movement.UserId, movement.CreatedAt);
     }
 }

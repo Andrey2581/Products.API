@@ -1,4 +1,5 @@
 using Asp.Versioning;
+using Microsoft.OpenApi;
 
 namespace Product.Api.Configurations.OpenApi;
 
@@ -21,6 +22,17 @@ public static class OpenApiConfig
             options.SubstituteApiVersionInUrl = true;
         });
 
-        services.AddOpenApi();
+        // Habilita o botão "Authorize" do Swagger UI.
+        services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
+        {
+            document.Components ??= new OpenApiComponents();
+            document.Components.SecuritySchemes = new Dictionary<string, IOpenApiSecurityScheme>
+            {
+                ["Bearer"] = new OpenApiSecurityScheme { Type = SecuritySchemeType.Http, Scheme = "bearer" }
+            };
+            document.Security =
+                [new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference("Bearer", document)] = [] }];
+            return Task.CompletedTask;
+        }));
     }
 }
