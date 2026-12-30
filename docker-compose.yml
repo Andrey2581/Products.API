@@ -22,6 +22,7 @@ services:
     environment:
       SQLCMDPASSWORD: ${MSSQL_SA_PASSWORD}
       PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD:?crie o arquivo .env a partir do .env.example}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?crie o arquivo .env a partir do .env.example}
     volumes:
       - ./docker/init.sql:/init.sql:ro
     entrypoint: ["/opt/mssql-tools18/bin/sqlcmd", "-C", "-b", "-S", "sqlserver", "-U", "sa", "-i", "/init.sql"]
