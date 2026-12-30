@@ -13,13 +13,16 @@ public class StockMovement : EntityInt32
     public int Change { get; private set; }
     public int Balance { get; private set; }
     public string? Reason { get; private set; }
+    // Id do usuário na Authentication.API; nulo nas movimentações anteriores ao login.
+    public int? UserId { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; } = DateTimeOffset.UtcNow;
 
-    internal StockMovement(StockMovementType type, int change, int balance, string? reason)
+    internal StockMovement(StockMovementType type, int change, int balance, string? reason, int? userId)
     {
         Type = type;
         Change = change;
         Balance = balance;
         Reason = reason?.Trim();
+        UserId = userId;
     }
 }

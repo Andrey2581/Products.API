@@ -46,9 +46,9 @@ public class ProductItem : EntityInt32, IAggregateRoot
     }
 
     // Exige Stock carregado: nulo significa que o produto nunca teve movimentação.
-    public Result<StockMovement> MoveStock(StockMovementType type, int quantity, string? reason)
+    public Result<StockMovement> MoveStock(StockMovementType type, int quantity, string? reason, int userId)
     {
-        return (Stock ??= new ProductStock()).Move(type, quantity, reason);
+        return (Stock ??= new ProductStock()).Move(type, quantity, reason, userId);
     }
 
     public void SetMinimumStock(int minimumQuantity)

@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Product.Api.Configurations.Security;
 using Product.Application.Common;
 using Product.Application.Stock;
 using Product.Application.Stock.Commands;
@@ -11,6 +13,7 @@ namespace Product.Api.Controllers;
 public class StockController(IMediatorHandler mediator) : ProductBaseController
 {
     [HttpGet("movements")]
+    [Authorize(Permissions.StockView)]
     [ProducesResponseType<PagedResponse<StockMovementResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -21,13 +24,15 @@ public class StockController(IMediatorHandler mediator) : ProductBaseController
     }
 
     [HttpPost("movements")]
+    [Authorize(Permissions.StockEdit)]
     [ProducesResponseType<StockMovementResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Move(int productId, MoveStockCommand command, CancellationToken cancellationToken)
     {
-        var result = await mediator.SendCommand(command with { ProductId = productId }, cancellationToken);
+        var result = await mediator.SendCommand(
+            command with { ProductId = productId, UserId = CurrentUserId }, cancellationToken);
 
         return result.IsSuccess
             ? CreatedAtAction(nameof(GetMovements), new { productId }, result.Value)
@@ -35,6 +40,7 @@ public class StockController(IMediatorHandler mediator) : ProductBaseController
     }
 
     [HttpPut("minimum")]
+    [Authorize(Permissions.StockEdit)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

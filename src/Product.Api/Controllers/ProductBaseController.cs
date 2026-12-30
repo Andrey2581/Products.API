@@ -1,5 +1,7 @@
+using System.Security.Claims;
 using FluentResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Product.Domain.Errors;
 
 namespace Product.Api.Controllers;
@@ -8,6 +10,8 @@ namespace Product.Api.Controllers;
 [Route("api/[controller]")]
 public abstract class ProductBaseController : ControllerBase
 {
+    protected int CurrentUserId => int.Parse(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
+
     protected IActionResult Respond(Result result)
     {
         return result.IsSuccess ? NoContent() : RespondError(result);

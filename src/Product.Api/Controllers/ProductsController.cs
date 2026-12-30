@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Product.Api.Configurations.Security;
 using Product.Application.Common;
 using Product.Application.Products;
 using Product.Application.Products.Commands;
@@ -10,6 +12,7 @@ namespace Product.Api.Controllers;
 public class ProductsController(IMediatorHandler mediator) : ProductBaseController
 {
     [HttpGet]
+    [Authorize(Permissions.ProductsView)]
     [ProducesResponseType<PagedResponse<ProductResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> GetAll([FromQuery] GetProductsQuery query, CancellationToken cancellationToken)
@@ -18,6 +21,7 @@ public class ProductsController(IMediatorHandler mediator) : ProductBaseControll
     }
 
     [HttpGet("{id:int}")]
+    [Authorize(Permissions.ProductsView)]
     [ProducesResponseType<ProductResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
@@ -26,6 +30,7 @@ public class ProductsController(IMediatorHandler mediator) : ProductBaseControll
     }
 
     [HttpPost]
+    [Authorize(Permissions.ProductsEdit)]
     [ProducesResponseType<ProductResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
@@ -39,6 +44,7 @@ public class ProductsController(IMediatorHandler mediator) : ProductBaseControll
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Permissions.ProductsEdit)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -49,6 +55,7 @@ public class ProductsController(IMediatorHandler mediator) : ProductBaseControll
     }
 
     [HttpPatch("{id:int}/activate")]
+    [Authorize(Permissions.ProductsEdit)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Activate(int id, CancellationToken cancellationToken)
@@ -57,6 +64,7 @@ public class ProductsController(IMediatorHandler mediator) : ProductBaseControll
     }
 
     [HttpPatch("{id:int}/deactivate")]
+    [Authorize(Permissions.ProductsEdit)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Deactivate(int id, CancellationToken cancellationToken)

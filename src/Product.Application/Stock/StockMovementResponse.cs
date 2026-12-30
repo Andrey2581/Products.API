@@ -9,8 +9,9 @@ public record StockMovementResponse(
     int Change,
     int Balance,
     string? Reason,
+    int? UserId,
     DateTimeOffset CreatedAt)
 {
     public static readonly Expression<Func<StockMovement, StockMovementResponse>> Projection = m =>
-        new StockMovementResponse(m.Id, m.Type, m.Change, m.Balance, m.Reason, m.CreatedAt);
+        new StockMovementResponse(m.Id, m.Type, m.Change, m.Balance, m.Reason, m.UserId, m.CreatedAt);
 }
