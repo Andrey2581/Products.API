@@ -1,7 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Product.Application.Categories;
+using Product.Domain.Categories;
+using Product.Persistence.Configurations.SqlServer;
 
 namespace Product.Tests;
 
@@ -69,6 +73,23 @@ public class CategoriesTests(ApiFixture api)
 
         await Patch(category.Id, "activate");
         Assert.Contains(await List("?isActive=true"), c => c.Id == category.Id);
+    }
+
+    [Fact]
+    public async Task List_comes_from_the_cache_until_a_category_changes()
+    {
+        var category = await Create("Papelaria");
+        await List("");
+
+        // Altera por fora da API: se a lista fosse ao banco, o nome novo apareceria.
+        using var scope = api.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<DataContext>().Set<Category>()
+            .Where(c => c.Id == category.Id)
+            .ExecuteUpdateAsync(update => update.SetProperty(c => c.Name, "Por fora"));
+        Assert.Contains(await List(""), c => c.Name == "Papelaria");
+
+        (await Put(category.Id, "Papelaria nova")).EnsureSuccessStatusCode();
+        Assert.Contains(await List(""), c => c.Name == "Papelaria nova");
     }
 
     [Fact]

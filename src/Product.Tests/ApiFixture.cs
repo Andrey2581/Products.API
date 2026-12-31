@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,10 +10,11 @@ using Microsoft.IdentityModel.Tokens;
 using Product.Api.Configurations.Security;
 using Product.Persistence.Configurations.SqlServer;
 using Testcontainers.MsSql;
+using Testcontainers.Redis;
 
 namespace Product.Tests;
 
-// Sobe um SQL Server descartável: os testes nunca tocam no banco de desenvolvimento.
+// Sobe um SQL Server e um Redis descartáveis: os testes nunca tocam no banco de desenvolvimento.
 public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const int UserId = 42;
@@ -20,14 +22,19 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 
     private readonly ECDsa _key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
 
+    private const string DatabasePassword = "Senha-de-teste-1";
+
     private readonly MsSqlContainer _database =
         new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest").Build();
+
+    private readonly RedisContainer _redis = new RedisBuilder("redis:8-alpine").Build();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // Fora de "Development" o user-secrets não é carregado.
         builder.UseEnvironment("Testing");
-        builder.UseSetting("ConnectionStrings:App", _database.GetConnectionString());
+        builder.UseSetting("ConnectionStrings:App", ConnectionAs("product_app"));
+        builder.UseSetting("ConnectionStrings:Redis", _redis.GetConnectionString());
         builder.UseSetting("Jwt:PublicKey", Convert.ToBase64String(_key.ExportSubjectPublicKeyInfo()));
     }
 
@@ -59,15 +66,30 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await _database.StartAsync();
-        using var scope = Services.CreateScope();
-        await scope.ServiceProvider.GetRequiredService<DataContext>().Database.MigrateAsync();
+        await Task.WhenAll(_database.StartAsync(), _redis.StartAsync());
+
+        // O mesmo script do docker-compose: prova que a API funciona só com as permissões que ele dá.
+        var script = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "init.sql"));
+        foreach (var name in new[] { "PRODUCT_DB_PASSWORD", "AUTH_DB_PASSWORD", "MIGRATOR_DB_PASSWORD" })
+            script = script.Replace($"$({name})", DatabasePassword);
+        var init = await _database.ExecScriptAsync(script);
+        Assert.True(init.ExitCode == 0, init.Stderr + init.Stdout);
+
+        await using var migrator = new DataContext(
+            new DbContextOptionsBuilder<DataContext>().UseSqlServer(ConnectionAs("migrator")).Options);
+        await migrator.Database.MigrateAsync();
     }
+
+    private string ConnectionAs(string user) => new SqlConnectionStringBuilder(_database.GetConnectionString())
+    {
+        InitialCatalog = "ProductDb", UserID = user, Password = DatabasePassword
+    }.ConnectionString;
 
     async Task IAsyncLifetime.DisposeAsync()
     {
         await DisposeAsync();
         await _database.DisposeAsync();
+        await _redis.DisposeAsync();
     }
 }
 

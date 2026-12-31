@@ -23,9 +23,24 @@ services:
       SQLCMDPASSWORD: ${MSSQL_SA_PASSWORD}
       PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD:?crie o arquivo .env a partir do .env.example}
       AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?crie o arquivo .env a partir do .env.example}
+      MIGRATOR_DB_PASSWORD: ${MIGRATOR_DB_PASSWORD:?defina no .env, veja o .env.example}
     volumes:
       - ./docker/init.sql:/init.sql:ro
     entrypoint: ["/opt/mssql-tools18/bin/sqlcmd", "-C", "-b", "-S", "sqlserver", "-U", "sa", "-i", "/init.sql"]
+
+  redis:
+    image: redis:8-alpine
+    container_name: redis_local
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?defina no .env, veja o .env.example}
+    # A senha entra pela configuração para não aparecer na lista de processos.
+    command: ["sh", "-c", "echo \"requirepass $$REDIS_PASSWORD\" | exec redis-server -"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep PONG"]
+      interval: 5s
+      retries: 20
 
 volumes:
   sqlvolume:

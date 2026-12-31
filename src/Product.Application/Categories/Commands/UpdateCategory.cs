@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using FluentResults;
 using FluentValidation;
 using MediatR;
+using Product.Application.Common;
 using Product.Domain.Categories;
 using Product.Domain.Contracts.Command;
 using Product.Domain.Contracts.Repositories;
@@ -25,7 +26,8 @@ public class UpdateCategoryValidator : AbstractValidator<UpdateCategoryCommand>
     }
 }
 
-public class UpdateCategoryHandler(IRepository<Category> repository) : IRequestHandler<UpdateCategoryCommand, Result>
+public class UpdateCategoryHandler(IRepository<Category> repository, CacheInvalidator cache)
+    : IRequestHandler<UpdateCategoryCommand, Result>
 {
     public async Task<Result> Handle(UpdateCategoryCommand request, CancellationToken cancellationToken)
     {
@@ -43,6 +45,8 @@ public class UpdateCategoryHandler(IRepository<Category> repository) : IRequestH
         {
             return Result.Fail(CategoryErrors.DuplicateName);
         }
+
+        await cache.InvalidateAsync(CategoryResponse.CacheTag);
 
         return Result.Ok();
     }
