@@ -16,6 +16,7 @@ namespace Product.Tests;
 public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const int UserId = 42;
+    public const string UserName = "José da Silva";
 
     private readonly ECDsa _key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
 
@@ -48,7 +49,10 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
             Audience = audience,
             NotBefore = now.AddHours(-1),
             Expires = now.AddMinutes(expiresInMinutes),
-            Claims = new Dictionary<string, object> { ["sub"] = UserId.ToString(), ["permission"] = permissions },
+            Claims = new Dictionary<string, object>
+            {
+                ["sub"] = UserId.ToString(), ["name"] = UserName, ["permission"] = permissions
+            },
             SigningCredentials = new SigningCredentials(new ECDsaSecurityKey(key ?? _key), SecurityAlgorithms.EcdsaSha256)
         }));
     }

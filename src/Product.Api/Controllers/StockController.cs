@@ -32,7 +32,8 @@ public class StockController(IMediatorHandler mediator) : ProductBaseController
     public async Task<IActionResult> Move(int productId, MoveStockCommand command, CancellationToken cancellationToken)
     {
         var result = await mediator.SendCommand(
-            command with { ProductId = productId, UserId = CurrentUserId }, cancellationToken);
+            command with { ProductId = productId, UserId = CurrentUserId, UserName = User.Identity?.Name },
+            cancellationToken);
 
         return result.IsSuccess
             ? CreatedAtAction(nameof(GetMovements), new { productId }, result.Value)
