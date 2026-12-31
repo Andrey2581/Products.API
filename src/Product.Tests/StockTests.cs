@@ -41,9 +41,10 @@ public class StockTests(ApiFixture api)
         var id = await CreateProduct();
 
         (await _client.PostAsJsonAsync($"/api/products/{id}/stock/movements",
-            new { Type = "Entry", Quantity = 1, UserId = 999 })).EnsureSuccessStatusCode();
+            new { Type = "Entry", Quantity = 1, UserId = 999, UserName = "Outro" })).EnsureSuccessStatusCode();
 
-        Assert.Equal(ApiFixture.UserId, Assert.Single((await History(id)).Items).UserId);
+        var movement = Assert.Single((await History(id)).Items);
+        Assert.Equal((ApiFixture.UserId, ApiFixture.UserName), (movement.UserId, movement.UserName));
     }
 
     [Fact]
@@ -96,8 +97,8 @@ public class StockTests(ApiFixture api)
         using var secondScope = api.Services.CreateScope();
         var first = await Load(firstScope, id);
         var second = await Load(secondScope, id);
-        first.MoveStock(StockMovementType.Exit, 4, null, ApiFixture.UserId);
-        second.MoveStock(StockMovementType.Exit, 4, null, ApiFixture.UserId);
+        first.MoveStock(StockMovementType.Exit, 4, null, ApiFixture.UserId, ApiFixture.UserName);
+        second.MoveStock(StockMovementType.Exit, 4, null, ApiFixture.UserId, ApiFixture.UserName);
 
         await Save(firstScope);
         await Assert.ThrowsAsync<ConcurrencyException>(() => Save(secondScope));

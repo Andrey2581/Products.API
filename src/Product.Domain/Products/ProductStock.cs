@@ -16,7 +16,7 @@ public class ProductStock : EntityInt32
     internal ProductStock() { }
 
     // Em um ajuste, quantity é o saldo contado; em entrada e saída, é quanto entrou ou saiu.
-    internal Result<StockMovement> Move(StockMovementType type, int quantity, string? reason, int userId)
+    internal Result<StockMovement> Move(StockMovementType type, int quantity, string? reason, int userId, string? userName)
     {
         var balance = type switch
         {
@@ -31,7 +31,7 @@ public class ProductStock : EntityInt32
         if (balance > int.MaxValue)
             return Result.Fail(new ValidationError(nameof(Quantity), "O saldo ultrapassa o limite permitido."));
 
-        var movement = new StockMovement(type, (int)balance - Quantity, (int)balance, reason, userId);
+        var movement = new StockMovement(type, (int)balance - Quantity, (int)balance, reason, userId, userName);
         Quantity = (int)balance;
         _movements.Add(movement);
 
