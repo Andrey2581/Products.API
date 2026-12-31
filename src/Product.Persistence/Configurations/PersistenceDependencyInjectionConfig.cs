@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Product.Persistence.Configurations.Redis;
 using Product.Persistence.Configurations.SqlServer;
 
 namespace Product.Persistence.Configurations;
@@ -10,10 +11,11 @@ public static class PersistenceDependencyInjectionConfig
         IConfiguration configuration)
     {
         services.AddData(configuration);
-        
-        #region Repositories
+        services.AddRedisCache();
 
-        #endregion
+        services.AddHealthChecks()
+            .AddDbContextCheck<DataContext>()
+            .AddCheck<RedisHealthCheck>("redis");
 
         return services;
     }
