@@ -7,6 +7,7 @@ using Product.Application.Categories;
 using Product.Application.Common;
 using Product.Application.Products;
 using Product.Application.Stock;
+using Product.Application.Stock.Queries;
 using Product.Domain.Contracts.Repositories;
 using Product.Domain.Exceptions;
 using Product.Domain.Products;
@@ -45,6 +46,24 @@ public class StockTests(ApiFixture api)
 
         var movement = Assert.Single((await History(id)).Items);
         Assert.Equal((ApiFixture.UserId, ApiFixture.UserName), (movement.UserId, movement.UserName));
+    }
+
+    [Fact]
+    public async Task Recent_lists_the_last_five_of_all_products_newest_first()
+    {
+        var (first, second) = (await CreateProduct(), await CreateProduct());
+        for (var quantity = 1; quantity <= 3; quantity++)
+        {
+            await Moved(first, "Entry", quantity);
+            await Moved(second, "Entry", quantity * 10);
+        }
+
+        var recent = await _client.GetFromJsonAsync<List<RecentStockMovementResponse>>(
+            "/api/products/stock/movements/recent");
+
+        Assert.Equal([(second, 30), (first, 3), (second, 20), (first, 2), (second, 10)],
+            recent!.Select(m => (m.ProductId, m.Change)));
+        Assert.Equal(("Produto", ApiFixture.UserName), (recent![0].ProductName, recent[0].UserName));
     }
 
     [Fact]
