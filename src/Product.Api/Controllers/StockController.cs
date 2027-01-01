@@ -23,6 +23,15 @@ public class StockController(IMediatorHandler mediator) : ProductBaseController
         return Respond(await mediator.SendQuery(new GetStockMovementsQuery(productId, page, pageSize), cancellationToken));
     }
 
+    // As últimas de todos os produtos, para o painel inicial.
+    [HttpGet("~/api/products/stock/movements/recent")]
+    [Authorize(Permissions.StockView)]
+    [ProducesResponseType<List<RecentStockMovementResponse>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetRecentMovements(CancellationToken cancellationToken)
+    {
+        return Respond(await mediator.SendQuery(new GetRecentStockMovementsQuery(), cancellationToken));
+    }
+
     [HttpPost("movements")]
     [Authorize(Permissions.StockEdit)]
     [ProducesResponseType<StockMovementResponse>(StatusCodes.Status201Created)]
